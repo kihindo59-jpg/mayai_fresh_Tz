@@ -1,0 +1,6 @@
+{
+  "name": "MAYAI FRESH TZ — Fresh Eggs & Milk Distribution",
+  "description": "Order fresh quality eggs and milk in Ubungo and across Dar es Salaam with WhatsApp checkout, configurable delivery zones, bilingual English and Kiswahili support, and a private business administration dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

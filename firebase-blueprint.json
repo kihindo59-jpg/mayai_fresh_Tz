@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized business administrator allowed to access the private management dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "manager", "staff"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "active", "createdAt"]
+    },
+    "ProductCategory": {
+      "title": "ProductCategory",
+      "description": "Bilingual product category such as Eggs or Milk.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "nameEn": { "type": "string", "maxLength": 80 },
+        "nameSw": { "type": "string", "maxLength": 80 },
+        "descriptionEn": { "type": "string", "maxLength": 300 },
+        "descriptionSw": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "nameEn", "nameSw", "sortOrder", "active", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Fresh egg or milk product with bilingual copy, editable pricing, stock tracking, and image reference.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "nameSw": { "type": "string", "maxLength": 120 },
+        "descriptionEn": { "type": "string", "maxLength": 1200 },
+        "descriptionSw": { "type": "string", "maxLength": 1200 },
+        "unitLabelEn": { "type": "string", "maxLength": 60 },
+        "unitLabelSw": { "type": "string", "maxLength": 60 },
+        "priceTzs": { "type": "number" },
+        "isDemoPrice": { "type": "boolean" },
+        "costPriceTzs": { "type": "number" },
+        "openingStock": { "type": "number" },
+        "stock": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "featured": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "categoryId", "nameEn", "nameSw", "descriptionEn", "descriptionSw", "priceTzs", "isDemoPrice", "stock", "lowStockThreshold", "featured", "active", "updatedAt"]
+    },
+    "DeliveryZone": {
+      "title": "DeliveryZone",
+      "description": "Administrator-configurable delivery service zone and fee in Dar es Salaam.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "nameSw": { "type": "string", "maxLength": 100 },
+        "feeTzs": { "type": "number" },
+        "minOrderTzs": { "type": "number" },
+        "estimatedWindowEn": { "type": "string", "maxLength": 120 },
+        "estimatedWindowSw": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameSw", "feeTzs", "minOrderTzs", "estimatedWindowEn", "estimatedWindowSw", "active", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order recorded before redirecting to WhatsApp checkout. Contains PII so reads are strictly admin-only.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 40, "pattern": "^MFT-[0-9]{6}-[A-Z0-9]{4}$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 32 },
+        "deliveryZoneId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deliveryZoneName": { "type": "string", "maxLength": 100 },
+        "deliveryAddress": { "type": "string", "maxLength": 400 },
+        "deliveryInstructions": { "type": "string", "maxLength": 500 },
+        "discountCode": { "type": "string", "maxLength": 40 },
+        "discountAmountTzs": { "type": "number" },
+        "items": { "type": "array" },
+        "subtotalTzs": { "type": "number" },
+        "deliveryFeeTzs": { "type": "number" },
+        "totalTzs": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Processing", "Ready for Delivery", "Out for Delivery", "Delivered", "Cancelled"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Awaiting WhatsApp Confirmation", "Confirmed Paid", "Cash on Delivery", "Refunded"]
+        },
+        "stockDeducted": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["en", "sw"] },
+        "source": { "type": "string", "enum": ["web_whatsapp", "admin_manual"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reference",
+        "customerName",
+        "customerPhone",
+        "deliveryZoneId",
+        "deliveryZoneName",
+        "deliveryAddress",
+        "items",
+        "subtotalTzs",
+        "deliveryFeeTzs",
+        "totalTzs",
+        "status",
+        "paymentStatus",
+        "stockDeducted",
+        "language",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderStatusHistory": {
+      "title": "OrderStatusHistory",
+      "description": "Audit log of every status change for an order.",
+      "type": "object",
+      "properties": {
+        "fromStatus": { "type": "string", "maxLength": 40 },
+        "toStatus": { "type": "string", "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 400 },
+        "changedByUid": { "type": "string", "maxLength": 128 },
+        "changedByEmail": { "type": "string", "maxLength": 160 },
+        "changedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromStatus", "toStatus", "changedByUid", "changedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Admin-managed customer profile containing contact details and notes. PII isolated strictly to admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "defaultZoneId": { "type": "string", "maxLength": 128 },
+        "defaultAddress": { "type": "string", "maxLength": 400 },
+        "segment": { "type": "string", "enum": ["Retail", "Wholesale", "Hospitality"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "segment", "createdAt", "updatedAt"]
+    },
+    "InventoryTransaction": {
+      "title": "InventoryTransaction",
+      "description": "Immutable stock movement ledger tracking opening stock, received stock, sales, and adjustments.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["OPENING", "RECEIVED", "SALE", "ADJUSTMENT", "RETURN"] },
+        "quantityDelta": { "type": "number" },
+        "stockBefore": { "type": "number" },
+        "stockAfter": { "type": "number" },
+        "unitCostTzs": { "type": "number" },
+        "reference": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "type", "quantityDelta", "stockBefore", "stockAfter", "createdByUid", "createdAt"]
+    },
+    "Discount": {
+      "title": "Discount",
+      "description": "Promotional discount code keyed by uppercase code string.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minOrderTzs": { "type": "number" },
+        "descriptionEn": { "type": "string", "maxLength": 200 },
+        "descriptionSw": { "type": "string", "maxLength": 200 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "type", "value", "minOrderTzs", "active", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Admin-managed verified customer testimonial displayed on the storefront.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "maxLength": 100 },
+        "authorRole": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 100 },
+        "quoteEn": { "type": "string", "maxLength": 600 },
+        "quoteSw": { "type": "string", "maxLength": 600 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "authorRole", "quoteEn", "quoteSw", "active", "updatedAt"]
+    },
+    "WholesaleInquiry": {
+      "title": "WholesaleInquiry",
+      "description": "B2B wholesale inquiry submitted from the Wholesale page.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "maxLength": 140 },
+        "businessType": { "type": "string", "maxLength": 60 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "location": { "type": "string", "maxLength": 160 },
+        "productRequirements": { "type": "string", "maxLength": 600 },
+        "estimatedQuantities": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Quoted", "Active Partner", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "contactPerson", "phone", "location", "productRequirements", "estimatedQuantities", "status", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer inquiry submitted via Contact Us form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "message": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["Unread", "Read", "Resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "message", "status", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription contact.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "language": { "type": "string", "enum": ["en", "sw"] },
+        "active": { "type": "boolean" },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "language", "active", "subscribedAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Configurable public store settings (no secrets or credentials).",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "maxLength": 100 },
+        "taglineEn": { "type": "string", "maxLength": 160 },
+        "taglineSw": { "type": "string", "maxLength": 160 },
+        "locationText": { "type": "string", "maxLength": 160 },
+        "country": { "type": "string", "maxLength": 80 },
+        "currency": { "type": "string", "maxLength": 12 },
+        "whatsappDisplay": { "type": "string", "maxLength": 32 },
+        "whatsappNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{9,15}$" },
+        "businessEmail": { "type": "string", "maxLength": 160 },
+        "customDomain": { "type": "string", "maxLength": 160 },
+        "businessHoursEn": { "type": "string", "maxLength": 200 },
+        "businessHoursSw": { "type": "string", "maxLength": 200 },
+        "announcementEn": { "type": "string", "maxLength": 220 },
+        "announcementSw": { "type": "string", "maxLength": 220 },
+        "announcementEnabled": { "type": "boolean" },
+        "promoBannerTitleEn": { "type": "string", "maxLength": 140 },
+        "promoBannerTitleSw": { "type": "string", "maxLength": 140 },
+        "promoBannerBodyEn": { "type": "string", "maxLength": 300 },
+        "promoBannerBodySw": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "defaultLanguage": { "type": "string", "enum": ["en", "sw"] },
+        "demoPricesNoticeEn": { "type": "string", "maxLength": 260 },
+        "demoPricesNoticeSw": { "type": "string", "maxLength": 260 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "taglineEn", "taglineSw", "locationText", "currency", "whatsappDisplay", "whatsappNumber", "defaultLanguage", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts for dashboard RBAC."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ProductCategory" },
+      "description": "Product categories (publicly readable when active)."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog (publicly readable when active; admin CRUD)."
+    },
+    "/deliveryZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/DeliveryZone" },
+      "description": "Configurable Dar es Salaam delivery zones and fees."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders (guest create only; strictly admin read/update/delete)."
+    },
+    "/orders/{orderId}/statusHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/OrderStatusHistory" },
+      "description": "Admin-only order status audit history subcollection."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Admin-managed customer database (PII strictly isolated)."
+    },
+    "/inventoryTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/InventoryTransaction" },
+      "description": "Immutable inventory ledger (admin only)."
+    },
+    "/discounts/{discountCode}": {
+      "schema": { "$ref": "#/entities/Discount" },
+      "description": "Promo codes (public single-doc get if active; admin list/write)."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Verified customer testimonials."
+    },
+    "/wholesaleInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/WholesaleInquiry" },
+      "description": "B2B wholesale inquiry submissions (guest create; admin read/write)."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form messages (guest create; admin read/write)."
+    },
+    "/newsletterSubscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter email subscriptions (guest create; admin read/write)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Business settings document at /settings/business."
+    }
+  }
+}
